@@ -973,10 +973,10 @@
 const KEY = 'kh_v4';
 let msgs = [];
 
-// Load messages from storage
+// Load messages from SHARED storage (all users see same messages)
 async function loadMsgs() {
   try {
-    const result = await window.storage.get(KEY);
+    const result = await window.storage.get(KEY, true); // true = shared
     if (result && result.value) {
       msgs = JSON.parse(result.value);
     } else {
@@ -988,9 +988,10 @@ async function loadMsgs() {
   render();
 }
 
+// Save to SHARED storage (all users see same messages)
 async function save() {
   try {
-    await window.storage.set(KEY, JSON.stringify(msgs));
+    await window.storage.set(KEY, JSON.stringify(msgs), true); // true = shared
   } catch (e) {}
 }
 
@@ -1067,7 +1068,10 @@ async function submitMsg() {
   document.getElementById(id).addEventListener('input', function () { this.classList.remove('err'); });
 });
 
-// Start by loading messages
+// Auto-refresh every 10 seconds to see new messages from other users
+setInterval(loadMsgs, 10000);
+
+// Start
 loadMsgs();
 
     /* ══ MAP MODAL ══ */
